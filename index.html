@@ -12,10 +12,17 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/Sora-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Montserrat-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=2026-11-25c" />
+  <link rel="stylesheet" href="css/styles.css?v=2026-11-30" />
 </head>
-<body class="page-home">
+<body class="page-home is-loading">
   <a class="skip" href="#main">Skip to content</a>
+  <!-- ============ LOADER: espera a que el reel esté listo antes de mostrar la web ============ -->
+  <div class="loader" role="status" aria-live="polite">
+    <img class="loader__icon" src="assets/logo/casing-icon-white.svg" alt="" aria-hidden="true" />
+    <div class="loader__bar"><i></i></div>
+    <p class="loader__pct"><span>0</span>%</p>
+    <span class="sr-only">Loading</span>
+  </div>
 
   <!-- ============ HEADER ============ -->
   <header class="header" id="top">
@@ -74,9 +81,9 @@
     </section>
     <!-- ============ REEL (pantalla completa) ============ -->
     <section class="reelfull" id="reel" aria-label="Showreel">
-      <!-- El video se carga recién cuando el usuario se acerca a esta sección (ver js/main.js). 720p en pantallas chicas, 1080p en grandes. -->
-      <video class="reelfull__video" muted playsinline preload="none" poster="assets/video/reel-poster.jpg"
-        data-src="assets/video/reel.mp4" data-src-sm="assets/video/reel-720.mp4"></video>
+      <!-- Video HD original (8 Mbps). Se precarga durante el loader. reel-720.mp4 solo si el usuario tiene "ahorro de datos". -->
+      <video class="reelfull__video" muted playsinline preload="auto" poster="assets/video/reel-poster.jpg"
+        data-src="assets/video/reel-hd.mp4" data-src-sm="assets/video/reel-720.mp4"></video>
       <!-- Botón grande central: play / replay -->
       <button class="reelfull__big" type="button" aria-label="Play showreel">
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
@@ -147,6 +154,6 @@
     </aside>
   </div>
 
-  <script src="js/main.js?v=2026-11-25c" defer></script>
+  <script src="js/main.js?v=2026-11-30" defer></script>
 </body>
 </html>

@@ -731,3 +731,22 @@ body.reel-in-view .fab { opacity: 0; pointer-events: none; transform: scale(.8);
   .reelfull__big svg { width: 24px; height: 24px; padding: 20px; }
   .reelfull__big-label { display: none; }
 }
+
+/* ---------- Loader (home) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.is-loading { overflow: hidden; height: 100svh; }
+.loader {
+  position: fixed; inset: 0; z-index: 200; background: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  transition: opacity .7s var(--ease), visibility .7s;
+}
+.loader::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 40% at 50% 50%, rgba(93,46,237,.25), transparent 70%); pointer-events: none; }
+.loader__icon { position: relative; width: 64px; animation: loaderSpin 2.4s var(--ease) infinite; }
+@keyframes loaderSpin { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(360deg); } }
+.loader__bar { position: relative; width: min(280px, 60vw); height: 2px; background: rgba(255,255,255,.14); border-radius: 2px; overflow: hidden; }
+.loader__bar i { position: absolute; inset: 0; background: var(--violet-2); transform: scaleX(0); transform-origin: left; transition: transform .3s linear; }
+.loader__pct { position: relative; margin: 0; font-family: var(--f-display); font-size: 13px; letter-spacing: .2em; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+.loader.is-done { opacity: 0; visibility: hidden; }
+.loader.is-done .loader__icon { animation: none; transform: scale(.85); transition: transform .7s var(--ease); }
+/* las animaciones de entrada del hero esperan al loader */
+body.is-loading .cover__icon, body.is-loading .cover__sub, body.is-loading .cover__bar { animation-play-state: paused; }

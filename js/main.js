@@ -5,7 +5,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Intro: animate hero title in
-  requestAnimationFrame(() => document.body.classList.add('is-loaded'));
+  if (!document.querySelector('.loader')) requestAnimationFrame(() => document.body.classList.add('is-loaded'));
 
   // Year
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
@@ -165,7 +165,6 @@
       $('.reelfull__big-label', big).textContent = video.ended ? 'Watch again' : 'Play reel';
     };
     const toggle = () => {
-      if (!video.currentSrc && !video.src) load();
       if (video.ended) { video.currentTime = 0; }
       if (video.paused || video.ended) { userPaused = false; video.play().catch(() => {}); }
       else { userPaused = true; video.pause(); }
@@ -199,20 +198,51 @@
       else if (el.requestFullscreen) el.requestFullscreen();
       else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
     });
-    // Carga diferida: el archivo se pide recién cuando la sección está cerca de la pantalla
+    // Carga: el video se pide apenas abre la página
     let loaded = false;
     const load = () => {
       if (loaded) return; loaded = true;
-      const small = matchMedia('(max-width: 900px)').matches || (navigator.connection && navigator.connection.saveData);
-      video.src = small ? video.dataset.srcSm : video.dataset.src;
+      const saveData = navigator.connection && navigator.connection.saveData;
+      video.src = saveData ? video.dataset.srcSm : video.dataset.src;
       video.preload = 'auto';
       video.load();
     };
-    // Se dispara con el primer scroll / toque, o al pasar el mouse por "Watch the reel"
-    const kick = (e) => { if (scrollY > 10 || e.type !== 'scroll') { load(); ['scroll', 'touchstart', 'wheel', 'keydown'].forEach(e => removeEventListener(e, kick)); } };
-    ['scroll', 'touchstart', 'wheel', 'keydown'].forEach(e => addEventListener(e, kick, { passive: true }));
-    $('.cover__link')?.addEventListener('mouseenter', load, { once: true });
-    if (scrollY > 10) load();
+    load();
+
+    // Loader: muestra el % cargado y revela la web cuando el video puede reproducirse sin cortes
+    const loader = $('.loader');
+    if (loader) {
+      const pctEl = $('.loader__pct span', loader), barEl = $('.loader__bar i', loader);
+      const t0 = performance.now(), MAX_WAIT = 20000, MIN_SHOW = 900;
+      let done = false, shown = 0;
+      const paint = (p) => { shown = Math.max(shown, Math.min(100, Math.round(p))); pctEl.textContent = shown; barEl.style.transform = `scaleX(${shown / 100})`; };
+      const buffered = () => {
+        if (!video.duration || !video.buffered.length) return 0;
+        let end = 0; for (let i = 0; i < video.buffered.length; i++) if (video.buffered.start(i) <= 0.5) end = Math.max(end, video.buffered.end(i));
+        return end / video.duration * 100;
+      };
+      const finish = () => {
+        if (done) return; done = true; paint(100);
+        const wait = Math.max(0, MIN_SHOW - (performance.now() - t0));
+        setTimeout(() => {
+          loader.classList.add('is-done');
+          document.body.classList.remove('is-loading');
+          requestAnimationFrame(() => document.body.classList.add('is-loaded'));
+          setTimeout(() => loader.remove(), 900);
+        }, wait + 250);
+      };
+      const tick = () => {
+        if (done) return;
+        const b = buffered();
+        // la barra avanza con lo descargado; mientras no hay datos, avanza despacio para que no parezca colgado
+        paint(Math.max(b, Math.min(30, (performance.now() - t0) / 150)));
+        if (b >= 99 || performance.now() - t0 > MAX_WAIT) return finish();
+        requestAnimationFrame(tick);
+      };
+      video.addEventListener('canplaythrough', finish, { once: true });
+      video.addEventListener('error', finish, { once: true });
+      requestAnimationFrame(tick);
+    }
     // Autoplay (sin sonido) al entrar en pantalla; pausa al salir. No reinicia si terminó o si el usuario lo pausó.
     new IntersectionObserver(([en]) => {
       document.body.classList.toggle('reel-in-view', en.isIntersecting);
