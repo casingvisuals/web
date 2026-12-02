@@ -750,3 +750,16 @@ body.is-loading { overflow: hidden; height: 100svh; }
 .loader.is-done .loader__icon { animation: none; transform: scale(.85); transition: transform .7s var(--ease); }
 /* las animaciones de entrada del hero esperan al loader */
 body.is-loading .cover__icon, body.is-loading .cover__sub, body.is-loading .cover__bar { animation-play-state: paused; }
+
+/* Work cards: solo imágenes, sin efectos que parezcan clickeables */
+.reel::after { display: none; }
+.reel img, .reel:hover img { transform: none; filter: none; transition: none; }
+.reels { cursor: grab; }
+.reels:active { cursor: grabbing; }
+
+/* Services: filas informativas, sin hover de "link" */
+.svc__item { cursor: default; }
+.svc__item::before { display: none; }
+.svc__item:hover { color: inherit; padding-left: 0; padding-right: 0; }
+.svc__item { grid-template-columns: 80px 1.2fr 1fr; }
+@media (max-width: 1080px) { .svc__item { grid-template-columns: 56px 1fr; } .svc__desc { grid-column: 2; } }
