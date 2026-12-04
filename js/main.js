@@ -202,8 +202,9 @@
     let loaded = false;
     const load = () => {
       if (loaded) return; loaded = true;
-      const saveData = navigator.connection && navigator.connection.saveData;
-      video.src = saveData ? video.dataset.srcSm : video.dataset.src;
+      // Full HD en computadora; versión ligera (720p) en celulares/tablets o con "ahorro de datos"
+      const light = matchMedia('(max-width: 900px)').matches || (navigator.connection && navigator.connection.saveData);
+      video.src = light ? video.dataset.srcSm : video.dataset.src;
       video.preload = 'auto';
       video.load();
     };
